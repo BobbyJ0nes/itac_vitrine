@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+# Generated bundle contains upstream GLSL whitespace; edit the source instead.
+assets/vitrine.js linguist-generated=true -whitespace
+vendor/** linguist-vendored=true

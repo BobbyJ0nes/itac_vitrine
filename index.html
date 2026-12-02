@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vitrine 02 · reality instance</title>
+  <meta name="description" content="Vitrine 02: an interactive, inspectable physical-reality installation study." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- Floating cursor hover callout -->
+  <div id="hover-tip" class="hover-tip" hidden></div>
+
+  <!-- Top-left title + structural mode switcher -->
+  <header class="top-left">
+    <div class="stamp">
+      <span class="title">vitrine 02 <span class="sep">·</span> reality instance</span>
+      <span class="honesty">simulated · physical constraints &amp; sensor model</span>
+    </div>
+    <nav class="mode-strip" aria-label="inspection modes">
+      <button data-mode="gallery" class="is-on">gallery</button>
+      <button data-mode="cutaway">cutaway</button>
+      <button data-mode="exploded">exploded</button>
+      <button data-mode="ir">ir · optics</button>
+    </nav>
+  </header>
+
+  <!-- Left architectural subsystem index rail -->
+  <aside class="index-rail" id="index-rail" aria-label="physical subsystems">
+    <button class="rail-header" id="rail-toggle" aria-expanded="true">
+      <span>subsystems (10)</span>
+      <span class="rail-chev">▾</span>
+    </button>
+    <div class="rail-list" id="rail-list"></div>
+  </aside>
+
+  <!-- Top-right action bar: full ledger + live probe -->
+  <div class="top-right">
+    <button class="pill-btn" id="btn-ledger">reality ledger</button>
+    <button class="pill-btn" id="probe-toggle" aria-expanded="false">probe ✶</button>
+  </div>
+
+  <!-- Compact live simulation probe drawer -->
+  <aside class="probe-drawer" id="probe-drawer" hidden>
+    <div class="probe-block">
+      <div class="probe-label">scenarios</div>
+      <div class="btn-grid">
+        <button data-scenario="untouched">untouched (0)</button>
+        <button data-scenario="solo">solo dent (1)</button>
+        <button data-scenario="offnode">off-node (3)</button>
+        <button data-scenario="coupled">coupled (3)</button>
+      </div>
+    </div>
+
+    <div class="probe-block">
+      <div class="probe-label">layers</div>
+      <div class="btn-grid">
+        <button id="toggle-lens">field lens</button>
+        <button id="toggle-visitors" class="is-on">visitors</button>
+        <button id="toggle-canopy" class="is-on">scrim + rig</button>
+        <button id="toggle-sound">sound · off</button>
+      </div>
+    </div>
+
+    <div class="probe-block">
+      <label class="slider-row">
+        <span>haze ppm</span>
+        <input id="slider-haze" type="range" min="0" max="1" step="0.02" value="0.58" />
+        <span class="val" id="val-haze">14.2</span>
+      </label>
+      <label class="slider-row">
+        <span>heat load</span>
+        <input id="slider-load" type="range" min="0.55" max="1.35" step="0.02" value="1.0" />
+        <span class="val" id="val-load">1.00</span>
+      </label>
+      <label class="slider-row">
+        <span>substrate lag</span>
+        <input id="slider-lag" type="range" min="0.2" max="1.0" step="0.05" value="0.65" />
+        <span class="val" id="val-lag">0.65</span>
+      </label>
+    </div>
+
+    <div class="probe-block metrics">
+      <div><span class="m-k">peak glare</span><span class="m-v" id="m-peak">—</span></div>
+      <div><span class="m-k">pin stroke</span><span class="m-v" id="m-pins">—</span></div>
+      <div><span class="m-k">24v bus</span><span class="m-v" id="m-power">—</span></div>
+      <div><span class="m-k">ftir lock</span><span class="m-v" id="m-ftir">—</span></div>
+      <div><span class="m-k">regime</span><span class="m-v" id="m-regime">—</span></div>
+    </div>
+
+    <div class="probe-note">
+      <em>not bobby's code · 30.11.26 reality instance</em><br />
+      drop haze to 0 to verify optical cones disappear without Tyndall scattering.
+    </div>
+  </aside>
+
+  <!-- Right progressive-disclosure Subsystem Inspector Drawer -->
+  <aside class="inspector" id="inspector" hidden>
+    <div class="insp-head">
+      <div class="insp-title-wrap">
+        <div class="insp-meta">
+          <span class="insp-code" id="insp-code">01</span>
+          <span class="feas-badge" id="insp-feas">SOLVABLE</span>
+        </div>
+        <h2 class="insp-title" id="insp-title">subsystem</h2>
+        <p class="insp-one" id="insp-one"></p>
+      </div>
+      <button class="insp-close" id="insp-close" title="close inspector (Esc)">×</button>
+    </div>
+
+    <nav class="insp-tabs" role="tablist">
+      <button data-tab="physical" class="is-on">physical</button>
+      <button data-tab="signal">signal / wiring</button>
+      <button data-tab="pseudocode">pseudocode</button>
+      <button data-tab="realityGap">reality gap</button>
+    </nav>
+
+    <div class="insp-body" id="insp-body"></div>
+  </aside>
+
+  <!-- Full-System Feasibility & BOM Reality Ledger Overlay -->
+  <div class="ledger-backdrop" id="ledger-modal" hidden>
+    <section class="ledger-sheet" role="dialog" aria-label="reality ledger">
+      <div class="ledger-head">
+        <div>
+          <div class="ledger-kicker">shared cognition ledger · concept 01 → buildable reality</div>
+          <h2>feasibility, power, budget &amp; physical compromises</h2>
+        </div>
+        <button class="insp-close" id="ledger-close" title="close (Esc)">×</button>
+      </div>
+      <div class="ledger-content" id="ledger-content"></div>
+    </section>
+  </div>
+
+  <!-- Bottom camera bar + gesture hint -->
+  <footer class="hud-bottom">
+    <nav class="cam-nav" aria-label="camera presets">
+      <button data-cam="visitor" class="is-on">1 · visitor</button>
+      <button data-cam="diorama">2 · diorama</button>
+      <button data-cam="section">3 · section</button>
+      <button data-cam="chassis">4 · chassis</button>
+    </nav>
+    <div class="gesture-hint" id="gesture-hint">
+      click glass to place puck · drag to slide · right-click to lift · hover/click hardware to inspect
+    </div>
+  </footer>
+
+  <noscript>This interactive study requires JavaScript and a WebGL 2-capable browser.</noscript>
+  <script defer src="./assets/vitrine.js"></script>
+</body>
+</html>
